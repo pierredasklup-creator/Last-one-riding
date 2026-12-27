@@ -1,5 +1,5 @@
 import './style.css';
-import { BRAND, logoSVG, markSVG } from './brand.js';
+import { BRAND, logoSVG } from './brand.js';
 import { RULES, MICRO } from './engine.js';
 import { Feed } from './feed.js';
 import { Match, CAST, castById, botByName, practice, dailyNo } from './match.js';
@@ -27,7 +27,7 @@ requestAnimationFrame(() => setTimeout(() => {
   const urls = {}; for (const k of ['binance', 'coinbase', 'kraken']) if (import.meta.env.DEV && q.get(k)) urls[k] = q.get(k);
   feed = new Feed({ onChange: chrome, forceSim: q.has('sim'), urls }); feed.setAsset(S.asset ?? 'SOL'); setSound(S.sound);
   chrome(); demo(); fit(); setInterval(beat, 25); requestAnimationFrame(frame); $('boot').style.opacity = 0; setTimeout(() => $('boot').remove(), 500);
-  if (import.meta.env.DEV || q.has('debug')) window.wheee = { get match() { return match; }, world, feed, S, ride, show };
+  if (import.meta.env.DEV || q.has('debug')) window.game = { get match() { return match; }, world, feed, S, ride, show };
 }, 30));
 
 /* ---------- rounds ---------- */

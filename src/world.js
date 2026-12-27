@@ -1,4 +1,5 @@
 // Draws a Tape at any moment: live rounds, replays and clips all go through here.
+import { splatPoints } from './brand.js';
 import * as T from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -21,7 +22,7 @@ export class World {
     const phone = matchMedia('(pointer: coarse)').matches; this.tier = phone ? 1 : 2; this.maxDpr = phone ? 1.75 : 2; this.q = 1;
     this.env = candyEnv(r); this.faces = portraits(r, this.env); this.mat = candyMat(this.env, this.tier > 1); this.ghostMat = candyMat(this.env, false); this.ghostMat.transparent = true; this.ghostMat.opacity = 0.34;
     this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(26, 1, 0.5, 120); lights(this.scene);
-    this.#sky(); this.#planets(); this.#tube(); this.#water(); this.#trails(); this.#coins(); this.#sparks(); this.#rings();
+    this.#sky(); this.#planets(); this.#tube(); this.#water(); this.#trails(); this.#coins(); this.#sparks(); this.#rings(); this.#goo();
     this.riders = []; this.shake = 0; this.flash = 0; this.fx = []; this.dist = 0; this.speed = 1; this.time = 0; this.region = [0, 1]; this.fpsN = 0; this.fpsT = 0; this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 }); this.comp = new EffectComposer(r, rt); this.comp.addPass(new RenderPass(this.scene, this.cam)); this.bloom = new UnrealBloomPass(new T.Vector2(4, 4), 0.38, 0.5, 0.95); this.comp.addPass(this.bloom); this.comp.addPass(new OutputPass());
     this.resize();
@@ -110,6 +111,12 @@ export class World {
     this.sm = new T.ShaderMaterial({ uniforms: { px: { value: 60 } }, transparent: true, depthWrite: false, depthTest: false, vertexShader: 'attribute vec4 tint; attribute float size; uniform float px; varying vec4 c; void main(){ c=tint; vec4 m=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*m; gl_PointSize=size*px; }', fragmentShader: 'varying vec4 c; void main(){ vec2 p=gl_PointCoord*2.-1.; float d=length(p); if(d>1.) discard; float h=(1.-smoothstep(.0,.45,length(p-vec2(-.3,-.35)))); gl_FragColor=vec4(mix(c.rgb*(1.12-.5*d*d),vec3(1.),h*.7),c.a*(1.-smoothstep(.86,1.,d)));\n#include <colorspace_fragment>\n }' });
     const m = new T.Points(g, this.sm); m.frustumCulled = false; m.renderOrder = 60; this.scene.add(m);
   }
+  #goo() { // what a rider leaves on the glass
+    const sh = new T.Shape(), pt = splatPoints(0, 0, 0.0145).map(([x, y]) => new T.Vector2(x, -y)).reverse(), c = new T.SplineCurve([...pt, pt[0]]).getPoints(128); sh.setFromPoints(c);
+    const g = new T.ExtrudeGeometry(sh, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.13, bevelSize: 0.1, bevelSegments: 4 }), drop = (x, y, r) => new T.SphereGeometry(r, 12, 8).scale(1, 1, 0.6).translate(x, y, 0.05).toNonIndexed(), all = mergeGeometries([g, drop(1.5, 0.35, 0.13), drop(-1.35, 0.8, 0.1), drop(-1.1, -1.05, 0.15), drop(0.75, -1.4, 0.09)]);
+    this.goo = Array.from({ length: 24 }, () => { const m = new T.Mesh(all, new T.MeshStandardMaterial({ roughness: 0.16, envMap: this.env, envMapIntensity: 0.7 })); m.visible = false; m.renderOrder = -5; this.scene.add(m); return { m, age: 0, x: 0, side: 1, k: 1 }; }); this.gooAt = 0;
+  }
+  #splat(x, side, hue, k) { const s = this.goo[this.gooAt++ % this.goo.length]; Object.assign(s, { age: 0, x, side, k }); s.m.material.color.set(hue); s.m.rotation.set(side * 0.3, 0.1, (Math.random() - 0.5) * 1.6); s.m.visible = true; }
   #rings() { this.you = new T.Mesh(new T.TorusGeometry(1.06, 0.035, 8, 60), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.95, depthTest: false })); this.you.renderOrder = 55; this.scene.add(this.you); }
 
   spark(x, y, z, col, n, pow = 3, size = 0.16, grav = 5) {
@@ -119,7 +126,7 @@ export class World {
   load(tape, youSeat) {
     for (const r of this.riders) this.scene.remove(r.g); this.fx = []; this.tape = tape; this.youSeat = youSeat; this.lastF = -1;
     this.riders = tape.cast.map((c, j) => { const you = j === youSeat, r = makeRider(c.char, this.mat, you ? lerp(0.74, 0.84, this.narrow) : lerp(0.5, 0.6, this.narrow)); r.seat = j; r.x = you ? 0 : ((j * 0.618) % 1 - 0.5) * 3.2; r.vx = 0; r.z = you ? 0.85 : ((j * 0.382) % 1 - 0.5) * 1.7; r.phase = j * 1.7; r.blink = Math.random() * 4; r.tilt = 0; r.live = true; r.y = 0; this.scene.add(r.g); const col = new T.Color(castById[c.char].hue), a = you ? 0.95 : 0.4; this.trCol.setXYZW(j, col.r, col.g, col.b, a); return r; });
-    for (let j = this.riders.length; j < SEATS; j++) this.trCol.setXYZW(j, 0, 0, 0, 0); this.trCol.needsUpdate = true; for (const h of this.hits) h.z = 99;
+    for (let j = this.riders.length; j < SEATS; j++) this.trCol.setXYZW(j, 0, 0, 0, 0); this.trCol.needsUpdate = true; for (const h of this.hits) h.z = 99; for (const s of this.goo) s.m.visible = false;
   }
   geo(f) { const t = this.tape, W = t.at(t.wall, f), k = W / RULES.wallStart, H = 3.75 * (0.4 + 0.6 * Math.pow(k, 0.7)); return { W, H, zoom: H / W, C: t.at(t.center, f) }; }
   screen(x, y, z = 0) { const v = new T.Vector3(x, y, z).project(this.cam); return [((v.x + 1) / 2) * this.w, ((1 - v.y) / 2) * this.h]; }
@@ -160,6 +167,7 @@ export class World {
       if (!c.to && started) for (const r of L) if (r.u * c.side > 0 && Math.abs(c.x - r.x) < 0.9) { const p = pullAt(r.u); if (p > 0 && Math.random() < p * dt * (r.seat === this.youSeat ? 16 : 5)) { c.to = r; c.k = 0; break; } }
       if (c.to) { c.k += dt * 4.5; const r = c.to, e = Math.min(1, c.k); xx = lerp(xx, r.x, e); yy = lerp(yy, r.y + 0.1, e * e); zz = lerp(zz, r.z + 0.3, e); sc *= 1 - e * 0.55; if (c.k >= 1 && r.seat === this.youSeat && r.live) { this.spark(r.x, r.y + 0.4, 1, '#ffd23d', 3, 2, 0.1); this.onCoin?.(Math.abs(r.u)); } }
       E.set(0, c.spin, 0.15); M.compose(P.set(xx, yy, zz), Q.setFromEuler(E), Z.setScalar(Math.max(0.0001, sc * (started ? 1 : 0.8)))); this.coinM.setMatrixAt(i, M); }); this.coinM.instanceMatrix.needsUpdate = true;
+    for (const s of this.goo) { if (!s.m.visible) continue; s.age += dt; s.x -= vx * dt; const i = clamp(Math.round(((s.x - XL) / (XR - XL)) * (S - 1)), 0, S - 1) * 4, z = s.k * (1 + 0.5 * Math.exp(-s.age * 9) * Math.cos(s.age * 26)) * Math.min(1, s.age * 14 + 0.2); s.m.position.set(s.x, this.stData[i] + s.side * (this.stData[i + 1] - 0.55 * s.k), -1.15); s.m.scale.set(z, z * (1 + Math.min(0.25, s.age * 0.06)), z); if (s.x < XL + 1) s.m.visible = false; }
     // sparks
     for (let i = 0; i < this.sn; i++) { const v = this.sv[i]; if (v.l <= 0) { this.ss[i] = 0; continue; } v.l -= dt; v.y -= v.g * dt; this.sp[i * 3] += v.x * dt; this.sp[i * 3 + 1] += v.y * dt; this.sp[i * 3 + 2] += v.z * dt; this.ss[i] = v.s * Math.min(1, (v.l / v.m) * 1.6); this.sc[i * 4 + 3] = Math.min(1, (v.l / v.m) * 2); } for (const a of ['position', 'tint', 'size']) this.sg.attributes[a].needsUpdate = true; this.sm.uniforms.px.value = this.pxPerUnit * this.r.getPixelRatio();
     if (this.r.info.render.frame % 2 === 0) this.spark(0, ly, 0, Math.random() < 0.5 ? '#3dffb0' : '#b8ffe6', 1, 1.3, 0.09, 3);
@@ -170,7 +178,7 @@ export class World {
     this.lastF = f; this.noBloom ? this.r.render(this.scene, this.cam) : this.comp.render(dt); this.#pace(dt); return out;
   }
   #leave(r, you, e, g) {
-    const hue = castById[r.id].hue; if (e.status === 'out') { setMood(r, 'dead'); const side = Math.sign(e.side) || 1; this.spark(r.x, side * g.H, r.z, hue, you ? 60 : 20, you ? 6 : 3.6, you ? 0.24 : 0.16); this.spark(r.x, side * g.H, r.z, '#ffffff', you ? 18 : 5, 5, 0.1); this.shake = Math.min(1.2, this.shake + (you ? 1.1 : 0.32)); const h = this.hits[this.hitAt++ % 8]; h.set(r.x, side, 0, you ? 1.2 : 0.7); if (you) this.flash = 1; }
+    const hue = castById[r.id].hue; if (e.status === 'out') { setMood(r, 'dead'); const side = Math.sign(e.side) || 1; this.#splat(r.x, side, hue, you ? 1.25 : 0.72); this.spark(r.x, side * g.H, r.z, hue, you ? 60 : 20, you ? 6 : 3.6, you ? 0.24 : 0.16); this.spark(r.x, side * g.H, r.z, '#ffffff', you ? 18 : 5, 5, 0.1); this.shake = Math.min(1.2, this.shake + (you ? 1.1 : 0.32)); const h = this.hits[this.hitAt++ % 8]; h.set(r.x, side, 0, you ? 1.2 : 0.7); if (you) this.flash = 1; }
     else if (e.status === 'bailed') { setMood(r, 'win'); this.spark(r.x, r.y, r.z, '#3dffb0', you ? 34 : 10, 3, 0.14, 1); } else { setMood(r, 'win'); if (you || e.status === 'won') { for (const c of ['#ffd23d', '#ff5c9e', '#3dffb0', '#a27bff', '#ffffff']) this.spark(r.x, r.y, r.z, c, you ? 40 : 12, you ? 8 : 4.5, 0.2, 4); this.flash = 1; this.shake = Math.min(1, this.shake + (you ? 0.6 : 0.2)); } }
     this.onLeave?.(r.seat, e);
   }

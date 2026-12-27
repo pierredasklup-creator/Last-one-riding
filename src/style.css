@@ -8,7 +8,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 #stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #boot{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:18px;background:radial-gradient(circle at 50% 45%,#2a1262,#0c0422 65%);transition:opacity .5s;color:var(--dim)}
-#boot .logo{width:min(70vw,420px)}#boot .track{stroke-dasharray:2600;animation:draw 1.6s ease-in-out infinite alternate}@keyframes draw{from{stroke-dashoffset:2600}to{stroke-dashoffset:0}}
+#boot .logo{width:min(70vw,420px)}#boot .track{stroke-dasharray:2600;animation:draw 1.6s ease-in-out infinite alternate}.oh{transform-box:fill-box;transform-origin:50% 45%;animation:goo 2.6s ease-in-out infinite}@keyframes goo{0%,100%{transform:scale(1)}30%{transform:scale(1.05,.95) rotate(-3deg)}65%{transform:scale(.96,1.05) rotate(3deg)}}@keyframes draw{from{stroke-dashoffset:2600}to{stroke-dashoffset:0}}
 .plate{background:linear-gradient(180deg,#34206bdd,#170a37e8);border-radius:22px;box-shadow:inset 0 1.5px 0 #ffffff2e,inset 0 0 0 1px #ffffff12,0 12px 34px #05011299}
 .coin{display:inline-block;flex:none;width:1.25em;height:1.25em;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff6c9 0 14%,#ffd23d 32%,#f29a12 78%);box-shadow:inset 0 0 0 .13em #ffe88a88,0 1px 5px #ffb30055}
 .bot{font-size:11px;font-weight:900;color:#d9c9ff;background:#ffffff1f;border-radius:6px;padding:0 5px;line-height:16px;display:inline-block;vertical-align:1px}
@@ -33,7 +33,7 @@ body[data-view=home] .brand{display:none}
 .right .btn{min-height:50px}#connect img{width:20px;height:20px;border-radius:6px}
 
 /* race strip */
-.race{position:absolute;left:50%;transform:translateX(-50%);top:0;display:grid;grid-template-columns:auto auto auto;align-items:center;gap:0 18px;padding:9px 20px 13px;overflow:hidden}
+.race{position:absolute;width:max-content;left:50%;transform:translateX(-50%);top:0;display:grid;grid-template-columns:auto auto auto;align-items:center;gap:0 18px;padding:9px 20px 13px;overflow:hidden}
 .race .left,.race .pot{display:grid;justify-items:center;line-height:1.05}.race b{font-size:27px;font-weight:1000;letter-spacing:-.03em}.race .pot b{color:var(--gold);font-size:22px}.race span{font-size:12.5px;color:var(--dim)}
 .heads{display:grid;grid-template-columns:repeat(12,25px);gap:1px}.heads img{width:25px;height:25px;transition:filter .3s,opacity .3s,transform .3s;display:block}.heads .you{transform:scale(1.28);filter:drop-shadow(0 0 5px #fff)}.heads .out{filter:grayscale(1) brightness(.6);opacity:.35;transform:scale(.8)}.heads .bailed{opacity:.5;filter:sepia(1) hue-rotate(100deg) saturate(2);transform:scale(.8)}
 .race .bar{position:absolute;inset:auto 0 0;height:5px;background:#ffffff14}.race .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--mint));transform-origin:left;border-radius:0 4px 4px 0}
@@ -85,6 +85,7 @@ body[data-view=ride] #pad{transform:none;opacity:1}body:not([data-view=ride]) #p
 .clip{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}.clip canvas,.clip video{width:auto;height:min(58dvh,540px);aspect-ratio:9/16;border-radius:24px;background:#0c0422;display:block}
 #toast{position:fixed;z-index:60;left:50%;top:calc(92px + var(--sat));transform:translate(-50%,-160px);background:#fff;color:#1a0845;border-radius:18px;padding:11px 20px;font-weight:900;transition:transform .35s cubic-bezier(.3,1.35,.5,1);max-width:calc(100vw - 30px);text-align:center;box-shadow:0 12px 40px #05011299;pointer-events:none;visibility:hidden}#toast.on{transform:translate(-50%,0);visibility:visible}
 
+@media(max-width:1400px){body[data-view=ride] .seg,body[data-view=done] .seg{display:none}body[data-view=ride] .price,body[data-view=done] .price{padding-left:16px}}
 @media(max-width:1180px){.race{top:70px}#feedline{top:calc(176px + var(--sat))}}
 @media(max-width:760px),(max-height:540px){
   #top{inset:calc(8px + var(--sat)) 8px auto;gap:6px}.brand{width:76px;height:46px}.brand .logo{width:76px}

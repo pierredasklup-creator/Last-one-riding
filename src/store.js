@@ -1,6 +1,7 @@
 // What this browser remembers. Play money only: nothing here is worth anything.
 import { MICRO } from './engine.js';
-const KEY = 'wheee.v2';
+import { BRAND } from './brand.js';
+const KEY = 'wheee.v2'; // the game's first name: kept so nobody loses their balance or riders
 export const START = 500 * MICRO, STAKES = [5, 20, 100];
 export const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const blank = () => ({
@@ -11,6 +12,7 @@ const blank = () => ({
   daily: {}, bots: {}, vs: {}, best: {}, wallet: null,
 });
 export let S = load();
+for (const b of Object.values(S.best)) if (b.wheee) { b[BRAND.name] = b.wheee; delete b.wheee; }
 function load() { try { const x = JSON.parse(localStorage.getItem(KEY)); const b = blank(); return x ? { ...b, ...x, stats: { ...b.stats, ...x.stats }, limits: { ...b.limits, ...x.limits } } : b; } catch { return blank(); } }
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } }
 export function rollDay() { const d = day(); if (S.today.day !== d) { S.today = { day: d, rides: 0, net: 0 }; if (S.limits.next) { Object.assign(S.limits, S.limits.next); S.limits.next = null; } save(); } }

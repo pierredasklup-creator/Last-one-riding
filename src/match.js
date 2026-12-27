@@ -20,7 +20,7 @@ export const dailyNo = (d) => Math.round((new Date(d + 'T12:00:00Z') - Date.UTC(
 export class Match {
   /** kind: 'live' | 'daily' | 'demo' */
   constructor({ kind, feed, you, stake, dayKey, count = 3 }) {
-    this.kind = kind; const seed = kind === 'daily' ? hash('wheee-daily-' + dayKey) : (Math.random() * 2 ** 32) >>> 0; this.rand = rng(seed); this.cast = lobby(this.rand, you); this.youSeat = you ? 0 : -1; this.stake = Math.round(stake * MICRO);
+    this.kind = kind; const seed = kind === 'daily' ? hash('wheee-daily-' /* never change: it decides every day's tape */ + dayKey) : (Math.random() * 2 ** 32) >>> 0; this.rand = rng(seed); this.cast = lobby(this.rand, you); this.youSeat = you ? 0 : -1; this.stake = Math.round(stake * MICRO);
     if (kind === 'daily') { const m = fakeMarket(rng(seed ^ 0x5bd1e995), { wild: 1 }); this.line = { id: 'daily', live: false, sigma: 1.3e-4, p0: 60, ok: () => true }; this.next = () => m(); }
     else { this.line = feed.lock(); this.feed = feed; this.next = (t) => { const p = this.line.at(t); return p > 0 ? Math.log(p / this.line.p0) / this.line.sigma : 0; }; }
     this.tape = new Tape(this.cast, { kind, dayKey, asset: this.line.asset ?? 'SOL', source: this.line.id }); this.bots = this.cast.map((c, i) => c.bot && { ...makeBot(i, c.style, this.rand), seat: i });

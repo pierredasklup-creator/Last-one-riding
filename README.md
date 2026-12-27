@@ -1,9 +1,9 @@
-# wheee: last one riding
+# splatto: last one riding
 
 A play-money battle royale on the live SOL or BTC price. 24 riders share one price line in a glass slide.
 Steer off the closing walls, grab the gold beside them, bail early, or be one of the last and split the pot.
 
-"wheee" is a working name. It lives in `src/brand.js`.
+The name and logo live in `src/brand.js`.
 
     npm install
     npm run dev      # play locally
