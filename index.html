@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>wheee: last one riding</title>
+<meta name="claude:search" content="A play-money battle royale game called wheee, or last one riding. The price line runs through a glowing glass water slide and 24 candy creatures in float rings ride it. Steer away from two closing walls, grab wall coins, bail early or be the last one riding to split the pot. Neon candy night look, bots clearly labelled.">
+<meta name="description" content="ride the live price. dodge the walls. last ones riding split the pot. play money only.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0422">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke-linecap='round'%3E%3Crect width='64' height='64' rx='18' fill='%23170a35'/%3E%3Cpath d='M8 46C26 46 46 36 44 23C42 11 22 12 22 30C22 46 38 51 56 36' stroke='%233dffb0' stroke-width='9'/%3E%3C/svg%3E">
+</head>
+<body data-view="home">
+<canvas id="stage" aria-label="the slide"></canvas>
+<div id="boot"><div class="bootmark"></div><p>filling the slide…</p></div>
+<div id="tags" aria-hidden="true"></div>
+
+<header id="top">
+  <button class="brand" id="home" aria-label="home"></button>
+  <div class="plate price">
+    <div class="seg" role="group" aria-label="which price to ride"><button data-asset="SOL">SOL</button><button data-asset="BTC">BTC</button></div>
+    <div class="pnum"><b id="price">…</b><span id="src"><i></i><em></em></span></div>
+  </div>
+  <div class="plate race" id="race" hidden>
+    <div class="left"><b id="nleft">24</b><span>still riding</span></div>
+    <div class="heads" id="heads"></div>
+    <div class="pot"><b id="pot">0</b><span>in the pot</span></div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+  <div class="right">
+    <button class="plate coins" id="coins" aria-label="your play money"><i class="coin"></i><span><b>0</b><small>play money</small></span></button>
+    <button class="btn ghost" id="connect">connect</button>
+    <button class="plate icon" id="sound" aria-label="sound"></button>
+  </div>
+</header>
+
+<nav id="nav" aria-label="menu"></nav>
+
+<main id="hero">
+  <div id="logo"></div>
+  <h1 id="pitch"></h1>
+</main>
+
+<section id="deck" class="plate" aria-label="start a ride">
+  <div class="stakes" id="stakes" role="group" aria-label="stake"></div>
+  <button class="btn go" id="ride"><span>ride</span><small></small></button>
+  <p id="fine"></p>
+</section>
+
+<section id="pad" aria-label="ride controls">
+  <div class="steer"><button id="up" aria-label="steer up"></button><button id="down" aria-label="steer down"></button></div>
+  <div class="pocket plate"><i class="coin"></i><div><b id="pocket">0</b><span>in your pocket</span></div></div>
+  <button class="btn bail" id="bail"><span>bail</span><small id="bailpay"></small></button>
+</section>
+
+<div id="count" aria-live="assertive"></div>
+<div id="coach" class="plate" hidden></div>
+<div id="feedline" aria-live="polite"></div>
+<section id="result" class="plate" hidden aria-live="polite"></section>
+<div id="veil" hidden><div id="sheet" class="plate" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div></div>
+<div id="toast" role="status"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

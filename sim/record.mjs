@@ -1,0 +1,5 @@
+// Record real prices to a file: node sim/record.mjs minutes out.json
+import WebSocket from 'ws'; import fs from 'node:fs'; import { HttpsProxyAgent } from 'https-proxy-agent';
+const [, , min = 10, out = 'tape.json'] = process.argv, agent = process.env.HTTPS_PROXY ? new HttpsProxyAgent(process.env.HTTPS_PROXY) : undefined, ws = new WebSocket('wss://data-stream.binance.vision/stream?streams=solusdt@bookTicker/btcusdt@bookTicker', { agent });
+const p = {}, tape = { hz: 20, SOL: [], BTC: [], midSOL: [], midBTC: [] }; ws.on('message', (m) => { const d = JSON.parse(m).data; if (d?.b) { const a = d.s.slice(0, 3); p['mid' + a] = (+d.b + +d.a) / 2; p[a] = (d.b * d.A + d.a * d.B) / (+d.A + +d.B); } }); ws.on('error', (e) => { console.log(e.message); process.exit(1); });
+const t0 = Date.now(); let n = 0; setInterval(() => { while (t0 + n * 50 < Date.now()) { n++; for (const a of ['SOL', 'BTC', 'midSOL', 'midBTC']) if (p[a]) tape[a].push(p[a]); } if (n % 600 === 0) fs.writeFileSync(out, JSON.stringify(tape)); if (n > min * 1200) { fs.writeFileSync(out, JSON.stringify(tape)); process.exit(0); } }, 10);
